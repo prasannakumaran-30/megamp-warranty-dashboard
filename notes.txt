@@ -1,0 +1,88 @@
+MEGAMP INTERNSHIP - SOFTWARE TECHNICAL TASK
+Battery Warranty Claims Dashboard
+M Prasanna - December 2026
+
+------------------------------------------------------------
+FILES
+------------------------------------------------------------
+index.html     The dashboard. Opens directly in a browser by
+               double-clicking it. No server, no build step,
+               no external libraries or CDN - everything is
+               in the one file, so it also works offline.
+proposal.pdf   Backend proposal, one page.
+notes.txt      This file.
+
+------------------------------------------------------------
+HOW IT IS PUT TOGETHER
+------------------------------------------------------------
+- The 15 sample claims live in a single `claims` array at the
+  top of the script. That array is the only source of truth.
+- `render()` redraws the summary cards and the table from that
+  array together. Nothing updates the cards or the table on its
+  own, so the two can never show different numbers.
+- The search box and status dropdown only set two variables on
+  a small `ui` object; the filtering itself happens in one
+  place, in `visibleClaims()`.
+- Click handlers are attached once to the cards container and
+  the table body rather than to each button, so re-rendered
+  rows stay live without rebinding anything.
+- The allowed moves are kept as data, not as if-chains:
+  New -> Inspection, and Inspection -> Approved or Rejected.
+  Approved and Rejected are terminal, so those rows show
+  "Closed" instead of a button.
+- A claim at Inspection has two legitimate outcomes, so it gets
+  two buttons (Approve / Reject) rather than one "next" button
+  that would have to guess the decision for the staff member.
+- Summary cards double as one-click status filters, which is
+  the shortcut people reach for first on a dashboard like this.
+- Values are escaped before being written into the table, so
+  the page would be safe if the data later came from an API
+  instead of from inside the file.
+
+------------------------------------------------------------
+WHAT I WOULD ADD WITH MORE TIME
+------------------------------------------------------------
+1.  Wire it to the API in the proposal, with loading and error
+    states, and optimistic updates that roll back on failure.
+2.  A remark box on the approve/reject step. In the real flow a
+    rejection has to carry a reason, and that reason belongs in
+    the claim_events history, not just in someone's head.
+3.  A per-claim detail view: full history (who moved it, when,
+    why), customer contact, warranty expiry worked out from the
+    battery's sold_on date, and inspection photos.
+4.  Sorting on every column and pagination. Fifteen rows need
+    neither; a few thousand need both, plus server-side search.
+5.  An ageing signal - days since the claim was raised, with
+    claims sitting past an SLA threshold flagged. Right now a
+    claim can sit in Inspection for a month and nothing shows.
+6.  Charts: claims per week, approval rate, and failures broken
+    down by model and by city. Repeat failures on one model are
+    the thing a manufacturer most wants to catch early.
+7.  CSV export of the current filtered view, for people who
+    want the data in Excel.
+8.  Role-aware UI once auth exists: hide Approve/Reject from
+    anyone who is not an approver. Server-side checks stay the
+    real gate either way.
+9.  Tests - unit tests on the filtering and the state-machine
+    rules, plus a few Playwright tests over the main flows.
+10. Accessibility and polish: a full keyboard pass, a dark
+    theme, and a tighter mobile layout (the table currently
+    scrolls sideways on a phone; card-per-claim would be
+    better).
+
+------------------------------------------------------------
+AI TOOLS USED
+------------------------------------------------------------
+Claude (Anthropic) was used while building this task:
+- to draft the first pass of the HTML, CSS and JavaScript, and
+  the layout of the proposal document;
+- to generate the 15 rows of made-up sample data;
+- as a sounding board on the data model and the role split in
+  the backend proposal.
+
+I reviewed, tested and adjusted everything that is in the
+submission. The structure of the page, the decision to drive
+the UI from one array through a single render function, the
+two-button handling of the Inspection stage, and the choices
+in the backend proposal are mine, and I can walk through and
+change any part of it in the interview.
